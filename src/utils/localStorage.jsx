@@ -262,7 +262,7 @@ const admin = [
   {
     id: 1,
     firstName: "Suresh",
-    email: "admin@example.com",
+    email: "admin@me.com",
     password: "123"
   }
 ];

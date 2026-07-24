@@ -24,9 +24,10 @@ const App = () => {
 
   const handleLogin = (email, password) => {
     if (email === 'admin@me.com' && password === '123') {
+      const { admin } = getLocalStorage()
       setUser('admin')
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin' }))
-      showNotification && showNotification({ message: 'Logged in as Admin.', type: 'success' })
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', data: admin?.[0] || null }))
+      showNotification({ message: 'Logged in as Admin.', type: 'success' })
     } else {
       const { employees } = getLocalStorage()
 
@@ -43,19 +44,17 @@ const App = () => {
           'loggedInUser',
           JSON.stringify({ role: 'employee', data: { email: employee.email } })
         )
-        if (showNotification) {
-          const newCount = employee.taskCount?.newTask ?? employee.tasks?.filter(t => t.newTask).length ?? 0
-          if (newCount > 0) {
-            showNotification({
-              message: newCount === 1 ? 'You have 1 new task assigned.' : `You have ${newCount} new tasks assigned.`,
-              type: 'success'
-            })
-          } else {
-            showNotification({
-              message: 'Welcome back!',
-              type: 'info'
-            })
-          }
+        const newCount = employee.taskCount?.newTask ?? employee.tasks?.filter(t => t.newTask).length ?? 0
+        if (newCount > 0) {
+          showNotification({
+            message: newCount === 1 ? 'You have 1 new task assigned.' : `You have ${newCount} new tasks assigned.`,
+            type: 'success'
+          })
+        } else {
+          showNotification({
+            message: 'Welcome back!',
+            type: 'info'
+          })
         }
       } else {
         alert("Invalid credentials")
@@ -75,10 +74,10 @@ const App = () => {
   return (
     <>
       <Notification />
-      {!user ? <Login handleLogin={handleLogin} /> : ''}
-      {user == 'admin'
+      {!user && <Login handleLogin={handleLogin} />}
+      {user === 'admin'
         ? <AdminDashboard changeUser={setUser} />
-        : (user == 'employee' && employeeData
+        : (user === 'employee' && employeeData
           ? <EmployeeDashboard changeUser={setUser} data={employeeData} />
           : null)}
     </>
