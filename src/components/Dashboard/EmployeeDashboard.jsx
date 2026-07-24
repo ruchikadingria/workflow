@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react'
-import { AuthContext } from '../../context/AuthProvider'
+import { AuthContext } from '../../context/AuthContext'
 import TaskPie from '../Other/TaskPie'
 import Header from '../Other/Header'
 import TaskNumber from '../Other/TaskNumber'

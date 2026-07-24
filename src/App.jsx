@@ -1,38 +1,41 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useState } from 'react'
 import Login from './components/Auth/Login'
 import EmployeeDashboard from './components/Dashboard/EmployeeDashboard'
 import AdminDashboard from './components/Dashboard/AdminDashboard'
-import { getLocalStorage, setLocalStorage } from './utils/localStorage'
+import { getLocalStorage } from './utils/localStorage'
 import Notification from './components/Other/Notification'
-import { AuthContext } from './context/AuthProvider'
+import { AuthContext } from './context/AuthContext'
+
+const getSavedSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem('loggedInUser'))
+  } catch {
+    localStorage.removeItem('loggedInUser')
+    return null
+  }
+}
 
 const App = () => {
-
-  const [user, setUser] = useState(null)
-  const [loggedInUserData, setLoggedInUserData] = useState(null)
-  const { showNotification } = useContext(AuthContext)
-
-  useEffect(() => {
-    const loggedInUser = localStorage.getItem('loggedInUser')
-
-    if (loggedInUser) {
-      const userData = JSON.parse(loggedInUser)
-      setUser(userData.role)
-      setLoggedInUserData(userData.data || null)
-    }
-  }, [])
+  const [savedSession] = useState(getSavedSession)
+  const [user, setUser] = useState(savedSession?.role || null)
+  const [loggedInUserData, setLoggedInUserData] = useState(savedSession?.data || null)
+  const { showNotification, updateEmployees } = useContext(AuthContext)
 
   const handleLogin = (email, password) => {
-    if (email === 'admin@me.com' && password === '123') {
-      const { admin } = getLocalStorage()
+    const normalizedEmail = email.trim().toLowerCase()
+    const { admin = [], employees = [] } = getLocalStorage()
+    const adminUser = admin?.find(
+      account => account.email.toLowerCase() === normalizedEmail && account.password === password
+    )
+
+    if (adminUser) {
       setUser('admin')
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', data: admin?.[0] || null }))
+      setLoggedInUserData({ email: adminUser.email })
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', data: { email: adminUser.email } }))
       showNotification({ message: 'Logged in as Admin.', type: 'success' })
     } else {
-      const { employees } = getLocalStorage()
-
       const employee = employees?.find(
-        e => e.email === email && e.password === password
+        e => e.email.toLowerCase() === normalizedEmail && e.password === password
       )
 
       if (employee) {
@@ -62,6 +65,41 @@ const App = () => {
     }
   }
 
+  const handleRegister = (firstName, email, password) => {
+    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedName = firstName.trim()
+    const storedData = getLocalStorage()
+    const employees = storedData.employees || []
+    const admin = storedData.admin || []
+    const emailExists = employees.some(employee => employee.email.toLowerCase() === normalizedEmail)
+      || admin.some(adminUser => adminUser.email.toLowerCase() === normalizedEmail)
+
+    if (emailExists) {
+      return { success: false, message: 'An account with this email already exists.' }
+    }
+
+    const newEmployee = {
+      id: employees.reduce((highestId, employee) => Math.max(highestId, employee.id || 0), 0) + 1,
+      firstName: normalizedName,
+      email: normalizedEmail,
+      password,
+      taskCount: { active: 0, newTask: 0, completed: 0, failed: 0 },
+      tasks: []
+    }
+    const updatedEmployees = [...employees, newEmployee]
+
+    updateEmployees(updatedEmployees)
+    setUser('employee')
+    setLoggedInUserData({ email: newEmployee.email })
+    localStorage.setItem(
+      'loggedInUser',
+      JSON.stringify({ role: 'employee', data: { email: newEmployee.email } })
+    )
+    showNotification({ message: 'Account created successfully.', type: 'success' })
+
+    return { success: true }
+  }
+
 
   let employeeData = null
   if (user === 'employee' && loggedInUserData?.email) {
@@ -74,9 +112,9 @@ const App = () => {
   return (
     <>
       <Notification />
-      {!user && <Login handleLogin={handleLogin} />}
+      {!user && <Login handleLogin={handleLogin} handleRegister={handleRegister} />}
       {user === 'admin'
-        ? <AdminDashboard changeUser={setUser} />
+        ? <AdminDashboard changeUser={setUser} adminEmail={loggedInUserData?.email} />
         : (user === 'employee' && employeeData
           ? <EmployeeDashboard changeUser={setUser} data={employeeData} />
           : null)}

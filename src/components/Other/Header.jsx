@@ -1,34 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 
-const Header = ({ changeUser, data, role }) => {
+const Header = ({ changeUser, data, role, adminEmail }) => {
 
-  const [userName, setUserName] = useState('User')
-  const [userRole, setUserRole] = useState('')
-
-  useEffect(() => {
-    // Employee: use passed data
-    if (data && data.firstName) {
-      setUserName(data.firstName)
-      setUserRole('Employee')
-      return
-    }
-
-    // Admin: read from localStorage
-    if (role === 'admin') {
-      const adminData = JSON.parse(localStorage.getItem('admin'))
-      if (adminData && adminData[0]?.firstName) {
-        setUserName(adminData[0].firstName)
-      } else {
-        setUserName('Admin')
-      }
-      setUserRole('Admin')
-      return
-    }
-
-    // Fallback
-    setUserName('User')
-    setUserRole('')
-  }, [data, role])
+  const adminData = role === 'admin' ? JSON.parse(localStorage.getItem('admin')) : []
+  const currentAdmin = adminData?.find(admin => admin.email === adminEmail) || adminData?.[0]
+  const userName = data?.firstName || currentAdmin?.firstName || (role === 'admin' ? 'Admin' : 'User')
+  const userRole = data?.firstName ? 'Employee' : (role === 'admin' ? 'Admin' : '')
 
   const logOutUser = () => {
     localStorage.setItem('loggedInUser', '')

@@ -1,25 +1,25 @@
-import React, { createContext, useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { getLocalStorage, setLocalStorage } from '../utils/localStorage'
-
-export const AuthContext = createContext()
+import { AuthContext } from './AuthContext'
 
 const AuthProvider = ({ children }) => {
 
-    const [employees, setEmployees] = useState([])
-    const [admin, setAdmin] = useState([])
-    const [notification, setNotification] = useState(null)
-
-    useEffect(() => {
-        // localStorage.clear()
+    const [initialData] = useState(() => {
         setLocalStorage()
-        const { employees: initialEmployees, admin: initialAdmin } = getLocalStorage()
-        setEmployees(initialEmployees || [])
-        setAdmin(initialAdmin || [])
-    }, [])
+        return getLocalStorage()
+    })
+    const [employees, setEmployees] = useState(initialData.employees || [])
+    const [admin, setAdmin] = useState(initialData.admin || [])
+    const [notification, setNotification] = useState(null)
 
     const updateEmployees = (updatedEmployees) => {
         setEmployees(updatedEmployees)
         localStorage.setItem('employees', JSON.stringify(updatedEmployees))
+    }
+
+    const updateAdmins = (updatedAdmins) => {
+        setAdmin(updatedAdmins)
+        localStorage.setItem('admin', JSON.stringify(updatedAdmins))
     }
 
     const showNotification = ({ message, type = 'info' }) => {
@@ -34,6 +34,7 @@ const AuthProvider = ({ children }) => {
         employees,
         admin,
         updateEmployees,
+        updateAdmins,
         notification,
         showNotification,
         clearNotification,
