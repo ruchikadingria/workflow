@@ -16,13 +16,14 @@ const Login = ({ handleLogin }) => {
                 <div className='mb-8 text-center'>
                     <div className='inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-emerald-600/90 text-2xl font-bold'>WF</div>
                     <h1 className='mt-4 text-2xl font-semibold text-white'>WorkFlow</h1>
-                    <p className='mt-1 text-sm text-slate-300'>Sign in with your account.</p>
+                    <p className='mt-1 text-sm text-slate-300'>Log in as an admin to manage tasks and accounts, or as an employee to view and update your assigned tasks.</p>
                 </div>
                 <div className='mb-5 rounded-xl border border-emerald-700/60 bg-emerald-950/40 px-4 py-3 text-sm text-slate-200' aria-label='Demo admin credentials'>
                     <p className='font-medium text-emerald-300'>Demo admin account</p>
                     <p className='mt-1'>Email: <span className='font-mono'>admin@me.com</span></p>
                     <p>Password: <span className='font-mono'>123</span></p>
                 </div>
+                <p className='mb-5 text-center text-xs text-slate-400'>Employee? Log in with the email and password provided by your admin.</p>
                 <form onSubmit={submitHandler} className='space-y-5'>
                     <div className='space-y-2'>
                         <label className='block text-sm font-medium text-slate-200' htmlFor='login-email'>Email</label>
