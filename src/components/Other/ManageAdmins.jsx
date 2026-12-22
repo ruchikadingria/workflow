@@ -43,6 +43,11 @@ const ManageAdmins = ({ currentAdminEmail }) => {
         setError('')
     }
 
+    const removeAdmin = (account) => {
+        updateAdmins(admin.filter(existingAdmin => existingAdmin.email !== account.email))
+        showNotification({ message: `${account.firstName} no longer has admin access.`, type: 'success' })
+    }
+
     return (
         <section className='mb-7 rounded-xl border border-slate-700 bg-slate-900/70 p-5'>
             <div className='flex flex-wrap items-center justify-between gap-3'>
@@ -73,9 +78,9 @@ const ManageAdmins = ({ currentAdminEmail }) => {
                                         <p className='font-medium'>{account.firstName}</p>
                                         <p className='text-xs text-slate-400'>{account.email}</p>
                                     </div>
-                                    {account.email === currentAdminEmail && (
-                                        <span className='rounded-full bg-emerald-900/60 px-2 py-1 text-xs text-emerald-300'>You</span>
-                                    )}
+                                    {account.email === currentAdminEmail
+                                        ? <span className='rounded-full bg-emerald-900/60 px-2 py-1 text-xs text-emerald-300'>You</span>
+                                        : <button type='button' onClick={() => removeAdmin(account)} className='rounded-lg border border-red-500/40 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/10'>Remove</button>}
                                 </div>
                             ))}
                         </div>

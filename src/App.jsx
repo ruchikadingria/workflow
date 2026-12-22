@@ -17,14 +17,20 @@ const getSavedSession = () => {
 
 const App = () => {
   const [savedSession] = useState(getSavedSession)
-  const [user, setUser] = useState(savedSession?.role || null)
-  const [loggedInUserData, setLoggedInUserData] = useState(savedSession?.data || null)
-  const { showNotification, updateEmployees } = useContext(AuthContext)
+  const { employees: currentEmployees = [], admin: currentAdmins = [] } = getLocalStorage()
+  const sessionIsValid = savedSession?.role === 'admin'
+    ? currentAdmins.some(account => account.email === savedSession.data?.email)
+    : savedSession?.role === 'employee'
+      ? currentEmployees.some(employee => employee.email === savedSession.data?.email)
+      : false
+  const [user, setUser] = useState(sessionIsValid ? savedSession.role : null)
+  const [loggedInUserData, setLoggedInUserData] = useState(sessionIsValid ? savedSession.data : null)
+  const { showNotification } = useContext(AuthContext)
 
-  const handleLogin = (email, password) => {
+  const handleLogin = (email, password, role) => {
     const normalizedEmail = email.trim().toLowerCase()
     const { admin = [], employees = [] } = getLocalStorage()
-    const adminUser = admin?.find(
+    const adminUser = role === 'admin' && admin?.find(
       account => account.email.toLowerCase() === normalizedEmail && account.password === password
     )
 
@@ -33,7 +39,7 @@ const App = () => {
       setLoggedInUserData({ email: adminUser.email })
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', data: { email: adminUser.email } }))
       showNotification({ message: 'Logged in as Admin.', type: 'success' })
-    } else {
+    } else if (role === 'employee') {
       const employee = employees?.find(
         e => e.email.toLowerCase() === normalizedEmail && e.password === password
       )
@@ -59,47 +65,11 @@ const App = () => {
             type: 'info'
           })
         }
-      } else {
-        alert("Invalid credentials")
-      }
+      } else alert('Invalid employee credentials.')
+    } else {
+      alert('Invalid admin credentials.')
     }
   }
-
-  const handleRegister = (firstName, email, password) => {
-    const normalizedEmail = email.trim().toLowerCase()
-    const normalizedName = firstName.trim()
-    const storedData = getLocalStorage()
-    const employees = storedData.employees || []
-    const admin = storedData.admin || []
-    const emailExists = employees.some(employee => employee.email.toLowerCase() === normalizedEmail)
-      || admin.some(adminUser => adminUser.email.toLowerCase() === normalizedEmail)
-
-    if (emailExists) {
-      return { success: false, message: 'An account with this email already exists.' }
-    }
-
-    const newEmployee = {
-      id: employees.reduce((highestId, employee) => Math.max(highestId, employee.id || 0), 0) + 1,
-      firstName: normalizedName,
-      email: normalizedEmail,
-      password,
-      taskCount: { active: 0, newTask: 0, completed: 0, failed: 0 },
-      tasks: []
-    }
-    const updatedEmployees = [...employees, newEmployee]
-
-    updateEmployees(updatedEmployees)
-    setUser('employee')
-    setLoggedInUserData({ email: newEmployee.email })
-    localStorage.setItem(
-      'loggedInUser',
-      JSON.stringify({ role: 'employee', data: { email: newEmployee.email } })
-    )
-    showNotification({ message: 'Account created successfully.', type: 'success' })
-
-    return { success: true }
-  }
-
 
   let employeeData = null
   if (user === 'employee' && loggedInUserData?.email) {
@@ -112,7 +82,7 @@ const App = () => {
   return (
     <>
       <Notification />
-      {!user && <Login handleLogin={handleLogin} handleRegister={handleRegister} />}
+      {!user && <Login handleLogin={handleLogin} />}
       {user === 'admin'
         ? <AdminDashboard changeUser={setUser} adminEmail={loggedInUserData?.email} />
         : (user === 'employee' && employeeData

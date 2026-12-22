@@ -3,6 +3,7 @@ import Header from '../Other/Header'
 import CreateTask from '../Other/CreateTask'
 import AllTask from '../Other/AllTask'
 import ManageAdmins from '../Other/ManageAdmins'
+import ManageEmployees from '../Other/ManageEmployees'
 
 const AdminDashboard = ({ changeUser, adminEmail }) => {
     return (
@@ -10,6 +11,7 @@ const AdminDashboard = ({ changeUser, adminEmail }) => {
             <div className='max-w-6xl mx-auto px-6 py-8'>
                 <Header changeUser={changeUser} role="admin" adminEmail={adminEmail} />
                 <ManageAdmins currentAdminEmail={adminEmail} />
+                <ManageEmployees />
                 <CreateTask/>
                 <AllTask/>
             </div>

@@ -8,14 +8,14 @@ const CreateTask = () => {
     const [taskTitle, setTaskTitle] = useState('')
     const [taskDescription, setTaskDescription] = useState('')
     const [taskDate, setTaskDate] = useState('')
-    const [asignTo, setAsignTo] = useState('')
+    const [assignedEmail, setAssignedEmail] = useState('')
     const [category, setCategory] = useState('')
 
     const submitHandler = (e) => {
         e.preventDefault()
 
-        if (!taskTitle || !taskDescription || !taskDate || !asignTo || !category) {
-            alert('Please fill all fields before creating a task.')
+        if (!taskTitle || !taskDescription || !taskDate || !assignedEmail || !category) {
+            alert(employees.length ? 'Please fill all fields before creating a task.' : 'Create an employee before assigning a task.')
             return
         }
 
@@ -25,7 +25,7 @@ const CreateTask = () => {
         let assignedEmployeeName = ''
 
         const updatedEmployees = currentEmployees.map((emp) => {
-            if (emp.firstName.toLowerCase() === asignTo.trim().toLowerCase()) {
+            if (emp.email === assignedEmail) {
                 isAssigned = true
                 assignedEmployeeName = emp.firstName
                 const currentTasks = Array.isArray(emp.tasks) ? emp.tasks : []
@@ -82,7 +82,7 @@ const CreateTask = () => {
         setTaskTitle('')
         setTaskDescription('')
         setTaskDate('')
-        setAsignTo('')
+        setAssignedEmail('')
         setCategory('')
     }
 
@@ -106,10 +106,11 @@ const CreateTask = () => {
                     </div>
                     <div>
                         <h3 className='text-xs text-gray-300 mb-1 uppercase tracking-wide'>Assign to</h3>
-                        <input value={asignTo} onChange={(e) => {
-                            setAsignTo(e.target.value)
-                        }} 
-                        className="text-sm py-2 px-3 w-full rounded-md outline-none bg-slate-900 border border-slate-600 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 mb-4" type="text" placeholder='Employee first name (e.g. Ruchika)' />
+                        <select value={assignedEmail} onChange={event => setAssignedEmail(event.target.value)} required disabled={!employees.length}
+                        className="text-sm py-2 px-3 w-full rounded-md outline-none bg-slate-900 border border-slate-600 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 mb-4 disabled:opacity-60">
+                            <option value="">{employees.length ? 'Select an employee' : 'Create an employee first'}</option>
+                            {employees.map(employee => <option key={employee.email} value={employee.email}>{employee.firstName} ({employee.email})</option>)}
+                        </select>
                     </div>
                     <div>
                         <h3 className='text-xs text-gray-300 mb-1 uppercase tracking-wide'>Category</h3>
